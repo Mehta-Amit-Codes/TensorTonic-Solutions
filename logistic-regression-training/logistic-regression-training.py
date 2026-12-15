@@ -1,37 +1,28 @@
-import math
 import numpy as np
 
-def _sigmoid(z):
+def _sigmoid(z: np.ndarray) -> np.ndarray:
     """
-    Returns the sigmoid of one number.
+    Returns elementwise sigmoid values.
     """
-    if z >= 0:
-        return 1 / (1 + math.exp(-z))
-    return math.exp(z) / (1 + math.exp(z))
+    e = np.exp(-np.abs(z))                      # never overflows
+    return np.where(z >= 0, 1.0 / (1.0 + e), e / (1.0 + e))
 
-def train_logistic_regression(X, y, lr=0.1, steps=1000):
+def train_logistic_regression(X: np.ndarray, y: np.ndarray, lr: float = 0.1, steps: int = 1000) -> tuple[np.ndarray, float]:
     """
-    Train logistic regression via gradient descent.
-    Return (w, b).
+    Returns the trained weights and bias as (w, b).
     """
-    X = [[float(value) for value in row] for row in X]
-    y = [float(label) for label in y]
-    n = len(X)
-    d = len(X[0])
-    w = [0.0] * d
+    X = np.asarray(X, dtype=np.float64)
+    y = np.asarray(y, dtype=np.float64).ravel()
+    n, d = X.shape
+
+    w = np.zeros(d)
     b = 0.0
+    XT = X.T                  # transpose once, outside the loop
+    scale = lr / n            # fold lr and 1/N into one constant
+
     for _ in range(steps):
-        grad_w = [0.0] * d
-        grad_b = 0.0
-        for row, target in zip(X, y):
-            z = b
-            for j in range(d):
-                z += row[j] * w[j]
-            error = _sigmoid(z) - target
-            for j in range(d):
-                grad_w[j] += error * row[j]
-            grad_b += error
-        for j in range(d):
-            w[j] -= lr * grad_w[j] / n
-        b -= lr * grad_b / n
-    return np.array(w), b
+        err = _sigmoid(X @ w + b) - y     # p - y, shape (N,)
+        w -= scale * (XT @ err)           # dL/dw = X^T (p - y) / N
+        b -= scale * err.sum()            # dL/db = mean(p - y)
+
+    return w, float(b)
