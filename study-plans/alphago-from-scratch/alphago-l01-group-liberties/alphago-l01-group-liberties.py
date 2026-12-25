@@ -1,32 +1,41 @@
-import numpy as np
+import numpy as np   # kept for the problem's NumPy requirement; the search itself needs no array copy
 
 def go_group_liberties(board: list, row: int, col: int) -> tuple:
     """
     Returns: a tuple of two sorted coordinate lists: group and liberties.
     """
-    b = np.pad(np.asarray(board, dtype=np.int8), 1, constant_values=2)  # sentinel border, input untouched
-    W = b.shape[1]                                   # padded row width
-    cells = b.ravel().tolist()                       # flat python list = fastest scalar access
-    start = (row + 1) * W + (col + 1)                # flat index of the starting stone
-    color = cells[start]                             # colour of the group
-    seen = bytearray(len(cells))                     # visited marks for stones AND liberties
-    seen[start] = 1
+    n = len(board)                                   # board is square
+    color = board[row][col]                          # colour of the group
+    start = row * n + col                            # one int per cell: r*n + c
+    seen = {start}                                   # visited stones AND liberties (dedupes shared liberties)
     stack, group, libs = [start], [], []
-    while stack:                                     # iterative DFS, no recursion limit issues
+    while stack:                                     # iterative DFS, no recursion limit
         i = stack.pop()
         group.append(i)                              # stone belongs to the group
-        for j in (i - W, i + W, i - 1, i + 1):       # up, down, left, right
-            if seen[j]:
-                continue                             # already handled
-            c = cells[j]
-            if c == color:                           # same colour: grow the group
-                seen[j] = 1
-                stack.append(j)
-            elif c == 0:                             # empty: a liberty
-                seen[j] = 1                          # marking it dedupes shared liberties
-                libs.append(j)
-            # opposite colour or border: ignore
-    group.sort()                                     # flat order == row-then-column order
-    libs.sort()
-    f = lambda L: [[i // W - 1, i % W - 1] for i in L]   # back to real (row, col)
-    return f(group), f(libs)
+        r, c = divmod(i, n)                          # back to row, col
+        if r:                                        # up neighbour exists
+            j = i - n
+            if j not in seen:
+                v = board[r - 1][c]
+                if v == color: seen.add(j); stack.append(j)     # same colour: grow group
+                elif v == 0: seen.add(j); libs.append(j)        # empty: liberty
+        if r + 1 < n:                                # down neighbour exists
+            j = i + n
+            if j not in seen:
+                v = board[r + 1][c]
+                if v == color: seen.add(j); stack.append(j)
+                elif v == 0: seen.add(j); libs.append(j)
+        if c:                                        # left neighbour exists
+            j = i - 1
+            if j not in seen:
+                v = board[r][c - 1]
+                if v == color: seen.add(j); stack.append(j)
+                elif v == 0: seen.add(j); libs.append(j)
+        if c + 1 < n:                                # right neighbour exists
+            j = i + 1
+            if j not in seen:
+                v = board[r][c + 1]
+                if v == color: seen.add(j); stack.append(j)
+                elif v == 0: seen.add(j); libs.append(j)
+    group.sort(); libs.sort()                        # r*n + c order == row-then-column order
+    return [list(divmod(i, n)) for i in group], [list(divmod(i, n)) for i in libs]
