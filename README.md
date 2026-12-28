@@ -76,6 +76,7 @@ Verified machine learning implementations completed on [TensorTonic](https://www
 | [LayerNorm Backward](https://www.tensortonic.com/problems/triton-layernorm-backward?utm_source=github&utm_medium=community&utm_campaign=solutions) | Implement LayerNorm backward in Triton with row-wise statistics and atomic gradients for scale and bias. |
 | [Split-K Matmul](https://www.tensortonic.com/problems/triton-split-k-matmul?utm_source=github&utm_medium=community&utm_campaign=solutions) | Implement split-K matrix multiplication in Triton with parallel reduction slices, atomic output accumulation, and tail masks. |
 | [Value Iteration Step](https://www.tensortonic.com/problems/value-iteration-step?utm_source=github&utm_medium=community&utm_campaign=solutions) | Perform one Bellman optimality update across states and actions for a tabular Markov decision process. |
+| [Implement z-Score Standardization](https://www.tensortonic.com/problems/zscore-standardization?utm_source=github&utm_medium=community&utm_campaign=solutions) | Standardize NumPy features to zero mean and unit variance with explicit handling for constant columns. |
 
 View my verified ML profile: [TensorTonic profile](https://www.tensortonic.com/profile/mehtaamit53?utm_source=github&utm_medium=community&utm_campaign=solutions)
 <!-- tensortonic:end -->
